@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>القناص — Candle Body Ratio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#f0c040;--green:#00e676;--red:#ff3d57;--blue:#00b8ff;--purple:#b06aff;
+  --bg:#060a10;--bg2:#0a1220;--bg3:#0e1828;--bg4:#132030;--border:#1a2d45;
+  --text:#c8d8f0;--dim:#4a6280;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-height:100vh;
+  background-image:radial-gradient(ellipse at 10% 10%,rgba(0,184,255,.03) 0%,transparent 50%),
+  radial-gradient(ellipse at 90% 90%,rgba(240,192,64,.03) 0%,transparent 50%);}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,var(--bg2),var(--bg3));
+  border-bottom:2px solid var(--gold);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;}
+.logo{font-size:1.1rem;font-weight:900;color:var(--gold);display:flex;align-items:center;gap:6px;}
+.logo span{color:var(--text);font-size:.72rem;font-weight:600;}
+.clock{font-family:'Orbitron',monospace;font-size:.78rem;color:var(--blue);letter-spacing:2px;}
+
+/* ── LAYOUT ── */
+.wrap{padding:12px;max-width:480px;margin:0 auto;}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+  padding:13px;margin-bottom:11px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%;
+  background:var(--gold);border-radius:0 14px 14px 0;}
+.ct{font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:1px;
+  margin-bottom:11px;display:flex;align-items:center;gap:6px;}
+.ct::after{content:'';flex:1;height:1px;background:linear-gradient(to left,transparent,var(--border));}
+
+/* ── PAIR SELECTOR ── */
+.pair-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:11px;}
+.pb{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:7px 4px;text-align:center;font-size:.68rem;font-weight:700;cursor:pointer;
+  color:var(--dim);transition:all .2s;}
+.pb.active{border-color:var(--gold);color:var(--gold);background:rgba(240,192,64,.08);}
+.pb:active{transform:scale(.96);}
+
+/* ── CBR GAUGE ── */
+.gauge-wrap{text-align:center;padding:10px 0 6px;}
+.gauge-label{font-size:.62rem;color:var(--dim);margin-bottom:6px;}
+.gauge-val{font-family:'Orbitron',monospace;font-size:2.8rem;font-weight:900;
+  line-height:1;margin-bottom:4px;transition:color .4s;}
+.gauge-val.strong{color:var(--green);text-shadow:0 0 20px rgba(0,230,118,.4);}
+.gauge-val.mid{color:var(--gold);text-shadow:0 0 20px rgba(240,192,64,.3);}
+.gauge-val.weak{color:var(--red);text-shadow:0 0 20px rgba(255,61,87,.3);}
+.conviction-badge{display:inline-block;padding:4px 14px;border-radius:20px;
+  font-size:.72rem;font-weight:800;margin-top:4px;border:1px solid;}
+.conviction-badge.strong{border-color:var(--green);color:var(--green);background:rgba(0,230,118,.08);}
+.conviction-badge.mid{border-color:var(--gold);color:var(--gold);background:rgba(240,192,64,.08);}
+.conviction-badge.weak{border-color:var(--red);color:var(--red);background:rgba(255,61,87,.08);}
+
+/* ── BODY BAR ── */
+.body-bar-wrap{margin:10px 0 6px;}
+.body-bar-bg{height:16px;background:var(--bg3);border-radius:8px;overflow:hidden;position:relative;}
+.body-bar-fill{height:100%;border-radius:8px;transition:width .6s ease;}
+.body-bar-labels{display:flex;justify-content:space-between;font-size:.58rem;color:var(--dim);margin-top:3px;}
+
+/* ── WICK BREAKDOWN ── */
+.wick-row{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin:8px 0;}
+.wick-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:8px 6px;text-align:center;}
+.wick-box .wv{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;}
+.wick-box .wl{font-size:.58rem;color:var(--dim);margin-top:2px;}
+.candle-icon{font-size:1.8rem;text-align:center;}
+
+/* ── STATS ROW ── */
+.stats3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:11px;}
+.sbox{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:9px 5px;text-align:center;}
+.sbox .sv{font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;}
+.sbox .sl{font-size:.58rem;color:var(--dim);margin-top:2px;}
+
+/* ── HEATMAP ── */
+.heatmap-wrap{margin:8px 0;}
+.heatmap-label{font-size:.62rem;color:var(--dim);margin-bottom:5px;display:flex;justify-content:space-between;}
+.heatmap-strip{display:flex;gap:3px;}
+.hm-cell{flex:1;height:28px;border-radius:4px;transition:all .3s;position:relative;cursor:pointer;}
+.hm-cell:hover::after{content:attr(data-val);position:absolute;bottom:32px;left:50%;
+  transform:translateX(-50%);background:var(--bg4);color:var(--text);font-size:.6rem;
+  padding:2px 6px;border-radius:4px;white-space:nowrap;border:1px solid var(--border);}
+
+/* ── PRESSURE ── */
+.pressure-bar{margin:8px 0;}
+.pb-header{display:flex;justify-content:space-between;font-size:.62rem;color:var(--dim);margin-bottom:5px;}
+.pb-track{height:12px;background:var(--bg3);border-radius:6px;overflow:hidden;position:relative;}
+.pb-bull{height:100%;border-radius:6px;background:linear-gradient(to left,var(--green),#00c853);
+  transition:width .6s ease;}
+.pb-bear-line{position:absolute;top:0;right:0;height:100%;background:linear-gradient(to right,var(--red),#c62828);
+  border-radius:0 6px 6px 0;transition:width .6s ease;}
+.pb-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:2px;height:100%;background:var(--border);}
+
+/* ── DIRECTION BADGE ── */
+.dir-badge{display:flex;gap:8px;margin:8px 0;}
+.dbuy,.dsell{flex:1;padding:10px;border-radius:10px;text-align:center;font-weight:800;font-size:.82rem;border:2px solid;}
+.dbuy{border-color:var(--green);color:var(--green);background:rgba(0,230,118,.06);}
+.dsell{border-color:var(--red);color:var(--red);background:rgba(255,61,87,.06);}
+.dbuy.active{background:rgba(0,230,118,.18);box-shadow:0 0 15px rgba(0,230,118,.2);}
+.dsell.active{background:rgba(255,61,87,.18);box-shadow:0 0 15px rgba(255,61,87,.2);}
+
+/* ── SIGNAL BOX ── */
+.sig-box{text-align:center;padding:16px;border-radius:14px;border:2px solid;margin-bottom:11px;
+  animation:sigpulse 2s infinite;}
+.sig-box.buy{border-color:var(--green);background:rgba(0,230,118,.06);}
+.sig-box.sell{border-color:var(--red);background:rgba(255,61,87,.06);}
+.sig-box.wait{border-color:var(--dim);background:rgba(74,98,128,.06);animation:none;}
+@keyframes sigpulse{0%,100%{box-shadow:0 0 0 0 transparent;}50%{box-shadow:0 0 20px rgba(240,192,64,.15);}}
+.sig-dir{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;}
+.sig-dir.buy{color:var(--green);}
+.sig-dir.sell{color:var(--red);}
+.sig-dir.wait{color:var(--dim);}
+.sig-pair{font-size:.78rem;color:var(--text);margin-top:4px;}
+.sig-cbr-note{font-size:.65rem;margin-top:4px;}
+
+/* ── REFRESH BTN ── */
+.btn-refresh{width:100%;background:linear-gradient(135deg,var(--bg3),var(--bg4));
+  border:1px solid var(--border);border-radius:10px;padding:12px;
+  color:var(--gold);font-family:'Cairo',sans-serif;font-size:.88rem;
+  font-weight:800;cursor:pointer;transition:all .2s;margin-bottom:11px;}
+.btn-refresh:hover{border-color:var(--gold);}
+.btn-refresh:active{transform:scale(.98);}
+
+/* ── STATUS ── */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px;}
+.status-dot.live{background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 1.5s infinite;}
+.status-dot.loading{background:var(--gold);}
+.status-dot.error{background:var(--red);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.price-tag{font-family:'Orbitron',monospace;font-size:.72rem;color:var(--blue);letter-spacing:1px;}
+.last-update{font-size:.6rem;color:var(--dim);text-align:center;margin-top:6px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">🕯️ القناص <span>Candle Body Ratio</span></div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="status-dot loading" id="sdot"></span>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- اختيار الزوج -->
+  <div class="card">
+    <div class="ct">💱 الزوج</div>
+    <div class="pair-grid" id="pair-grid">
+      <button class="pb active" onclick="selectPair(this,'OANDA:EUR_USD','EUR/USD')">EUR/USD</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:GBP_USD','GBP/USD')">GBP/USD</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:USD_JPY','USD/JPY')">USD/JPY</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:USD_CHF','USD/CHF')">USD/CHF</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:AUD_USD','AUD/USD')">AUD/USD</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:EUR_GBP','EUR/GBP')">EUR/GBP</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:EUR_JPY','EUR/JPY')">EUR/JPY</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:GBP_JPY','GBP/JPY')">GBP/JPY</button>
+      <button class="pb" onclick="selectPair(this,'OANDA:EUR_CHF','EUR/CHF')">EUR/CHF</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:.7rem;color:var(--dim)" id="pair-name">EUR/USD</span>
+      <span class="price-tag" id="price-tag">-.-----</span>
+    </div>
+  </div>
+
+  <!-- إشارة CBR -->
+  <div class="sig-box wait" id="sig-box">
+    <div class="sig-dir wait" id="sig-dir">⏳ جاري التحليل</div>
+    <div class="sig-pair" id="sig-pair">EUR/USD</div>
+    <div class="sig-cbr-note" id="sig-cbr-note" style="color:var(--dim)">—</div>
+  </div>
+
+  <!-- قياس الجسم -->
+  <div class="card">
+    <div class="ct">📊 نسبة جسم الشمعة الحالية</div>
+    <div class="gauge-wrap">
+      <div class="gauge-label">Body %</div>
+      <div class="gauge-val mid" id="gauge-val">--%</div>
+      <div><span class="conviction-badge mid" id="conv-badge">جاري التحليل...</span></div>
+    </div>
+    <div class="body-bar-wrap">
+      <div class="body-bar-bg">
+        <div class="body-bar-fill" id="body-bar" style="width:0%;background:var(--gold)"></div>
+      </div>
+      <div class="body-bar-labels"><span>0%</span><span>ضعيف 30%</span><span>قوي 55%</span><span>100%</span></div>
+    </div>
+    <div class="wick-row">
+      <div class="wick-box">
+        <div class="wv" id="up-wick" style="color:var(--red)">--%</div>
+        <div class="wl">الفتيلة العليا ↑</div>
+      </div>
+      <div class="candle-icon" id="candle-icon">🕯️</div>
+      <div class="wick-box">
+        <div class="wv" id="lo-wick" style="color:var(--green)">--%</div>
+        <div class="wl">الفتيلة السفلى ↓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إحصائيات -->
+  <div class="stats3">
+    <div class="sbox"><div class="sv" id="avg-body" style="color:var(--blue)">--%</div><div class="sl">متوسط 14 شمعة</div></div>
+    <div class="sbox"><div class="sv" id="bull-pct" style="color:var(--green)">--%</div><div class="sl">شموع صاعدة</div></div>
+    <div class="sbox"><div class="sv" id="pressure-lbl" style="color:var(--gold)">--</div><div class="sl">ضغط السوق</div></div>
+  </div>
+
+  <!-- ضغط Bull/Bear -->
+  <div class="card">
+    <div class="ct">⚡ Bull vs Bear Pressure</div>
+    <div class="dir-badge">
+      <div class="dbuy" id="dbuy">📈 BUY<br><span id="bull-num" style="font-family:'Orbitron',monospace;font-size:.7rem">--%</span></div>
+      <div class="dsell" id="dsell">📉 SELL<br><span id="bear-num" style="font-family:'Orbitron',monospace;font-size:.7rem">--%</span></div>
+    </div>
+    <div class="pressure-bar">
+      <div class="pb-header"><span>Bear 🔴</span><span>Bull 🟢</span></div>
+      <div class="pb-track">
+        <div class="pb-bull" id="pb-bull" style="width:50%"></div>
+        <div class="pb-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- هيتماب -->
+  <div class="card">
+    <div class="ct">🔥 هيتماب قوة الشموع</div>
+    <div class="heatmap-wrap">
+      <div class="heatmap-label"><span>الأقدم</span><span>الأحدث ←</span></div>
+      <div class="heatmap-strip" id="heatmap"></div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:.6rem;color:var(--dim)">
+      <span>🟥 ضعيفة &lt;30%</span>
+      <span>🟨 متوسطة 30-55%</span>
+      <span>🟩 قوية &gt;55%</span>
+    </div>
+  </div>
+
+  <button class="btn-refresh" id="refresh-btn" onclick="loadData()">
+    🔄 تحديث البيانات
+  </button>
+  <div class="last-update" id="last-update">لم يتم التحديث بعد</div>
+  <br>
+</div>
+
+<script>
+const FINNHUB = 'd7rd231r01qgahvd7l60d7rd231r01qgahvd7l6g';
+const CBR_STRONG = 55, CBR_WEAK = 30, LOOKBACK = 14;
+
+let currentSym  = 'OANDA:EUR_USD';
+let currentPair = 'EUR/USD';
+let autoTimer   = null;
+
+const G = id => document.getElementById(id);
+
+/* ── اختيار الزوج ── */
+function selectPair(btn, sym, name) {
+  document.querySelectorAll('.pb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSym  = sym;
+  currentPair = name;
+  G('pair-name').textContent = name;
+  G('sig-pair').textContent  = name;
+  loadData();
+}
+
+/* ── جلب البيانات ── */
+async function fetchCandles(sym, count=60) {
+  const now  = Math.floor(Date.now()/1000);
+  const from = now - count*120;
+  
+  // محاولة 1: Finnhub مباشرة
+  try {
+    const url = `https://finnhub.io/api/v1/forex/candle?symbol=${sym}&resolution=1&from=${from}&to=${now}&token=${FINNHUB}`;
+    const r = await fetch(url, {mode:'cors'});
+    const d = await r.json();
+    if(d.s === 'ok' && d.c && d.c.length > 0) return d;
+  } catch(e) { console.log('Direct failed, trying proxy...'); }
+
+  // محاولة 2: عبر CORS Proxy
+  try {
+    const url = `https://finnhub.io/api/v1/forex/candle?symbol=${sym}&resolution=1&from=${from}&to=${now}&token=${FINNHUB}`;
+    const proxy = `https://corsproxy.io/?${encodeURIComponent(url)}`;
+    const r = await fetch(proxy);
+    const d = await r.json();
+    if(d.s === 'ok' && d.c && d.c.length > 0) return d;
+  } catch(e) { console.log('Proxy failed too'); }
+
+  return null;
+}
+
+/* ── CBR لشمعة واحدة ── */
+function cbrSingle(o, h, l, c) {
+  const full = h - l;
+  if(full === 0) return {body:0, up:0, lo:0, bull: c>=o};
+  const body = Math.abs(c - o);
+  const up   = h - Math.max(c, o);
+  const lo   = Math.min(c, o) - l;
+  return {
+    body: body/full*100,
+    up  : up/full*100,
+    lo  : lo/full*100,
+    bull: c >= o
+  };
+}
+
+/* ── تحليل CBR كامل ── */
+function cbrAnalyze(data) {
+  const {o,h,l,c} = data;
+  const cur = cbrSingle(o[o.length-1], h[h.length-1], l[l.length-1], c[c.length-1]);
+
+  const bodies = [], heatmap = [];
+  let bulls = 0;
+  const n = Math.min(LOOKBACK, c.length-1);
+
+  for(let i = c.length-1-n; i < c.length; i++) {
+    const cb = cbrSingle(o[i], h[i], l[i], c[i]);
+    bodies.push(cb.body);
+    heatmap.push(cb.body);
+    if(cb.bull) bulls++;
+  }
+
+  const avg    = bodies.reduce((a,b)=>a+b,0) / bodies.length;
+  const bullPct = bulls/n*100;
+
+  let conviction, convClass;
+  if(cur.body >= CBR_STRONG)     { conviction='شمعة قوية ✅';   convClass='strong'; }
+  else if(cur.body >= CBR_WEAK)  { conviction='شمعة متوسطة ⚠️'; convClass='mid';    }
+  else                           { conviction='شمعة ضعيفة ❌';  convClass='weak';   }
+
+  let pressure;
+  if(bullPct>=60)      pressure='ضغط شراء قوي 🟢';
+  else if(bullPct>=50) pressure='ضغط شراء معتدل';
+  else if(bullPct<=40) pressure='ضغط بيع قوي 🔴';
+  else                 pressure='ضغط بيع معتدل';
+
+  // إشارة مقترحة
+  let signal='wait', signalText='انتظار ⏳';
+  if(cur.body >= CBR_WEAK) {
+    if(cur.bull && bullPct >= 55) { signal='buy';  signalText='BUY 📈';  }
+    if(!cur.bull && bullPct <= 45){ signal='sell'; signalText='SELL 📉'; }
+  }
+
+  return { cur, avg, bullPct, heatmap, conviction, convClass, pressure, signal, signalText, cbr_ok: cur.body >= CBR_WEAK };
+}
+
+/* ── تحديث الواجهة ── */
+function updateUI(data, price) {
+  const cbr = cbrAnalyze(data);
+  const cur  = cbr.cur;
+
+  // السعر
+  G('price-tag').textContent = price.toFixed(5);
+
+  // الإشارة
+  const sb = G('sig-box');
+  sb.className = `sig-box ${cbr.signal}`;
+  G('sig-dir').className = `sig-dir ${cbr.signal}`;
+  G('sig-dir').textContent = cbr.signalText;
+  G('sig-pair').textContent = currentPair;
+  G('sig-cbr-note').textContent = `CBR: ${cur.body.toFixed(1)}% — ${cbr.conviction}`;
+  G('sig-cbr-note').style.color = cbr.convClass==='strong'?'var(--green)': cbr.convClass==='mid'?'var(--gold)':'var(--red)';
+
+  // قياس الجسم
+  const gv = G('gauge-val');
+  gv.textContent = cur.body.toFixed(1)+'%';
+  gv.className = 'gauge-val ' + cbr.convClass;
+
+  const cb = G('conv-badge');
+  cb.textContent = cbr.conviction;
+  cb.className = 'conviction-badge ' + cbr.convClass;
+
+  // شريط الجسم
+  const barColor = cbr.convClass==='strong'?'linear-gradient(to left,var(--green),#00c853)':
+                   cbr.convClass==='mid'   ?'linear-gradient(to left,var(--gold),#e0a800)':
+                                            'linear-gradient(to left,var(--red),#c62828)';
+  G('body-bar').style.width = Math.min(cur.body,100)+'%';
+  G('body-bar').style.background = barColor;
+
+  // الفتائل
+  G('up-wick').textContent = cur.up.toFixed(1)+'%';
+  G('lo-wick').textContent = cur.lo.toFixed(1)+'%';
+  G('candle-icon').textContent = cur.bull ? '🟩' : '🟥';
+
+  // إحصائيات
+  G('avg-body').textContent  = cbr.avg.toFixed(1)+'%';
+  G('bull-pct').textContent  = cbr.bullPct.toFixed(0)+'%';
+  G('pressure-lbl').textContent = cbr.bullPct>=50 ? '🟢' : '🔴';
+
+  // Bull/Bear
+  const bnum = cbr.bullPct.toFixed(0);
+  const snum = (100-cbr.bullPct).toFixed(0);
+  G('bull-num').textContent = bnum+'%';
+  G('bear-num').textContent = snum+'%';
+  G('pb-bull').style.width = bnum+'%';
+  const dbuy=G('dbuy'), dsell=G('dsell');
+  dbuy.className  = 'dbuy'  + (cbr.bullPct>=50?' active':'');
+  dsell.className = 'dsell' + (cbr.bullPct<50?' active':'');
+
+  // هيتماب
+  const hm = G('heatmap');
+  hm.innerHTML = '';
+  cbr.heatmap.forEach((v,i) => {
+    const cell = document.createElement('div');
+    cell.className = 'hm-cell';
+    cell.setAttribute('data-val', v.toFixed(0)+'%');
+    const intensity = v/100;
+    if(v >= CBR_STRONG)     cell.style.background = `rgba(0,230,118,${0.2+intensity*0.7})`;
+    else if(v >= CBR_WEAK)  cell.style.background = `rgba(240,192,64,${0.2+intensity*0.7})`;
+    else                    cell.style.background = `rgba(255,61,87,${0.2+intensity*0.7})`;
+    cell.style.opacity = 0.4 + (i/cbr.heatmap.length)*0.6;
+    hm.appendChild(cell);
+  });
+
+  // آخر تحديث
+  G('last-update').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG');
+}
+
+/* ── تحميل البيانات ── */
+async function loadData() {
+  const sdot = G('sdot');
+  const btn  = G('refresh-btn');
+  sdot.className = 'status-dot loading';
+  btn.textContent = '⏳ جاري التحديث...';
+  btn.disabled = true;
+
+  try {
+    const data = await fetchCandles(currentSym, 60);
+    if(!data) throw new Error('no data');
+    const price = data.c[data.c.length-1];
+    updateUI(data, price);
+    sdot.className = 'status-dot live';
+  } catch(e) {
+    sdot.className = 'status-dot error';
+    G('last-update').textContent = '⚠️ لا بيانات — السوق مغلق أو تجاوز الحد';
+    // عرض رسالة في الإشارة
+    G('sig-dir').textContent = '⚠️ لا بيانات';
+    G('sig-dir').className = 'sig-dir wait';
+    G('sig-box').className = 'sig-box wait';
+  } finally {
+    btn.textContent = '🔄 تحديث البيانات';
+    btn.disabled = false;
+  }
+}
+
+/* ── ساعة ── */
+setInterval(() => {
+  const n = new Date();
+  G('clock').textContent = n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}, 1000);
+
+/* ── تحديث تلقائي كل 60 ثانية ── */
+function startAuto() {
+  clearInterval(autoTimer);
+  autoTimer = setInterval(loadData, 60000);
+}
+
+/* ── تهيئة ── */
+loadData();
+startAuto();
+</script>
+</body>
+</html>
